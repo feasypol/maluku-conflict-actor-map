@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maluku Sectarian Conflict - Actor Mapping Diagram</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Maluku Sectarian Conflict</h1>
+            <h2>Actor Mapping Diagram</h2>
+        </header>
+
+        <div class="main-content">
+            <div class="diagram-section">
+                <div class="filter-controls">
+                    <h3>Filter Actors</h3>
+                    <div class="filter-buttons">
+                        <button class="btn btn--outline filter-btn active" data-filter="all">All Actors</button>
+                        <button class="btn btn--outline filter-btn" data-filter="state">State Actors</button>
+                        <button class="btn btn--outline filter-btn" data-filter="militia">Militias</button>
+                        <button class="btn btn--outline filter-btn" data-filter="local">Local Communities</button>
+                        <button class="btn btn--outline filter-btn" data-filter="civil-society">Civil Society</button>
+                    </div>
+                </div>
+
+                <div class="diagram-container">
+                    <svg id="network-diagram" width="800" height="600" viewBox="0 0 800 600">
+                        <!-- Definitions for markers and patterns -->
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+                                refX="9" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="var(--color-text-secondary)" />
+                            </marker>
+                            <pattern id="broken-line" patternUnits="userSpaceOnUse" width="10" height="2">
+                                <line x1="0" y1="1" x2="5" y2="1" stroke="var(--color-text-secondary)" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        
+                        <!-- Relationships will be drawn here -->
+                        <g id="relationships"></g>
+                        
+                        <!-- Issues (rectangular boxes) will be drawn here -->
+                        <g id="issues"></g>
+                        
+                        <!-- Actors will be drawn here -->
+                        <g id="actors"></g>
+                        
+                        <!-- External actors will be drawn here -->
+                        <g id="external-actors"></g>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="legend-section">
+                <div class="legend">
+                    <h3>Legend</h3>
+                    
+                    <div class="legend-group">
+                        <h4>Actor Sizes</h4>
+                        <div class="legend-item">
+                            <div class="legend-circle large"></div>
+                            <span>Large - High influence actors</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-circle medium"></div>
+                            <span>Medium - Moderate influence</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-circle small"></div>
+                            <span>Small - Limited influence</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-circle external"></div>
+                            <span>External actors</span>
+                        </div>
+                    </div>
+
+                    <div class="legend-group">
+                        <h4>Actor Types</h4>
+                        <div class="legend-item">
+                            <div class="legend-circle state-color"></div>
+                            <span>State Actors</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-circle militia-color"></div>
+                            <span>Militias</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-circle local-color"></div>
+                            <span>Local Communities</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-circle civil-society-color"></div>
+                            <span>Civil Society</span>
+                        </div>
+                    </div>
+
+                    <div class="legend-group">
+                        <h4>Relationship Types</h4>
+                        <div class="legend-item">
+                            <svg width="30" height="4">
+                                <line x1="0" y1="2" x2="30" y2="2" class="formal-alliance" stroke-width="2"/>
+                            </svg>
+                            <span>Formal alliance</span>
+                        </div>
+                        <div class="legend-item">
+                            <svg width="30" height="4">
+                                <line x1="0" y1="2" x2="30" y2="2" class="close-relationship" stroke-width="3"/>
+                            </svg>
+                            <span>Close relationship</span>
+                        </div>
+                        <div class="legend-item">
+                            <svg width="30" height="4">
+                                <line x1="0" y1="2" x2="30" y2="2" class="informal-connection" stroke-dasharray="5,5"/>
+                            </svg>
+                            <span>Informal connection</span>
+                        </div>
+                        <div class="legend-item">
+                            <svg width="30" height="8">
+                                <path d="M0 4 L5 1 L10 7 L15 1 L20 7 L25 1 L30 4" class="conflict" fill="none" stroke-width="2"/>
+                            </svg>
+                            <span>Conflict/Discord</span>
+                        </div>
+                        <div class="legend-item">
+                            <svg width="30" height="4">
+                                <line x1="0" y1="2" x2="30" y2="2" stroke="url(#broken-line)" stroke-width="2"/>
+                            </svg>
+                            <span>Severed connection</span>
+                        </div>
+                        <div class="legend-item">
+                            <svg width="30" height="4">
+                                <line x1="0" y1="2" x2="30" y2="2" class="influence" stroke-width="2" marker-end="url(#arrowhead)"/>
+                            </svg>
+                            <span>Direction of influence</span>
+                        </div>
+                    </div>
+
+                    <div class="legend-group">
+                        <h4>Central Issues</h4>
+                        <div class="legend-item">
+                            <div class="legend-rect"></div>
+                            <span>Core conflict issues</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actor details modal -->
+        <div id="actor-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-title"></h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="modal-description"></p>
+                    <div id="modal-issues">
+                        <h4>Key Issues:</h4>
+                        <ul id="modal-issues-list"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Relationship details modal -->
+        <div id="relationship-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="rel-modal-title"></h3>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p id="rel-modal-description"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
