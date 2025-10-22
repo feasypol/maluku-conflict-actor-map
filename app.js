@@ -345,30 +345,70 @@ function drawDiagram() {
     console.log('Diagram drawing complete');
 }
 
+function createActorShape(actor, radius) {
+    const shape = actor.cluster;
+    let element;
+
+    switch (shape) {
+        case 'state':
+            element = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            element.setAttribute('x', actor.x - radius);
+            element.setAttribute('y', actor.y - radius);
+            element.setAttribute('width', radius * 2);
+            element.setAttribute('height', radius * 2);
+            break;
+        case 'militia':
+            element = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            const points = `${actor.x},${actor.y - radius} ${actor.x - radius},${actor.y + radius} ${actor.x + radius},${actor.y + radius}`;
+            element.setAttribute('points', points);
+            break;
+        case 'civil-society':
+            element = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            let starPoints = '';
+            const outerRadius = radius;
+            const innerRadius = radius / 2;
+            for (let i = 0; i < 10; i++) {
+                const r = (i % 2 === 0) ? outerRadius : innerRadius;
+                const angle = (i * 36) * (Math.PI / 180);
+                const x = actor.x + r * Math.sin(angle);
+                const y = actor.y - r * Math.cos(angle);
+                starPoints += `${x},${y} `;
+            }
+            element.setAttribute('points', starPoints.trim());
+            break;
+        default:
+            element = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            element.setAttribute('cx', actor.x);
+            element.setAttribute('cy', actor.y);
+            element.setAttribute('r', radius);
+            break;
+    }
+
+    element.classList.add('actor-shape');
+    element.classList.add(actor.cluster);
+    element.setAttribute('data-actor-id', actor.id);
+    element.setAttribute('data-cluster', actor.cluster);
+
+    return element;
+}
+
 function drawActors() {
     console.log('Drawing actors:', data.actors.length);
     
     data.actors.forEach((actor, index) => {
         const radius = getActorRadius(actor.size);
         
-        // Create actor circle
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('cx', actor.x);
-        circle.setAttribute('cy', actor.y);
-        circle.setAttribute('r', radius);
-        circle.classList.add('actor-circle');
-        circle.classList.add(actor.cluster);
-        circle.setAttribute('data-actor-id', actor.id);
-        circle.setAttribute('data-cluster', actor.cluster);
+        // Create actor shape
+        const shape = createActorShape(actor, radius);
         
         // Add click event for modal
-        circle.addEventListener('click', (e) => {
+        shape.addEventListener('click', (e) => {
             e.stopPropagation();
             console.log('Actor clicked:', actor.name);
             showActorModal(actor);
         });
         
-        actorsGroup.appendChild(circle);
+        actorsGroup.appendChild(shape);
         
         // Add text label with better positioning
         const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -624,7 +664,7 @@ function setFilter(filter) {
     currentFilter = filter;
     
     // Show/hide actors based on filter
-    const actors = document.querySelectorAll('.actor-circle, .external-actor');
+    const actors = document.querySelectorAll('.actor-shape, .external-actor');
     const texts = document.querySelectorAll('.actor-text, .external-text');
     const relationships = document.querySelectorAll('.relationship-line');
     
